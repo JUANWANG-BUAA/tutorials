@@ -26,4 +26,4 @@ $$\omega = -\frac{3}{l}v_1\sec\theta\sin^2\phi + \frac{1}{l}v_2\cos^3\theta\cos^
 
 $$\dot\phi = -\frac{3}{l}v_1\sec\theta\tan\theta\sin^2\phi + l\,v_2\cos^3\theta\cos^2\phi.$$
 
-可见原印刷式存在三处笔误：其一将输入变量名 $\dot\phi$ 误印作车身角速度符号 $\omega$；其二因漏写 $(\sec^3\theta)' = 3\sec^3\theta\tan\theta$ 中的 $\tan\theta$ 因子；其三将轴距因子 $l$ 误印为其倒数 $\frac{1}{l}$。该修正已由符号与数值求导验算脚本 [verify_homework10.py](../../tools/verify_homework10.py) 验证通过（残差 $< 10^{-14}$）。
+可见原印刷式存在三处笔误：其一将输入变量名 $\dot\phi$ 误印作车身角速度符号 $\omega$；其二因漏写 $(\sec^3\theta)' = 3\sec^3\theta\tan\theta$ 中的 $\tan\theta$ 因子；其三将轴距因子 $l$ 误印为其倒数 $\frac{1}{l}$。该修正已由符号与数值求导验算脚本 `robot/tools/verify_homework10.py` 验证通过（残差 $< 10^{-14}$）。
