@@ -58,6 +58,135 @@ details.sol-box>summary::after{
 .content table.shape-table td:first-child{text-align:left;font-family:var(--sans)}
 
 /* ======================================================================== *
+ * §3.5  研究导向升级：命题性质标签、Research Lab 盒与五层阅读分层
+ * ======================================================================== */
+.box.research{
+  border-left:3px solid var(--accent-strong, #9f5033);
+  background:color-mix(in srgb, var(--accent-soft, rgba(185,101,67,.10)) 55%, var(--paper, #fff));
+}
+.box.research > .box-tag{
+  color:var(--accent-strong, #9f5033);
+}
+
+.ep-badge{
+  display:inline-block;
+  margin-left:8px;
+  padding:1px 7px;
+  border-radius:3px;
+  font:600 11px/1.55 var(--mono, monospace);
+  letter-spacing:.02em;
+  vertical-align:middle;
+  border:1px solid currentColor;
+}
+.ep-badge.ep-theorem{color:var(--thm-ink, #55425f);background:var(--thm-bg, #f6f4f7);}
+.ep-badge.ep-empirical{color:var(--def-ink, #284f5b);background:var(--def-bg, #f4f6f7);}
+.ep-badge.ep-engineering{color:var(--method-ink, #2e615d);background:var(--method-bg, #f2f6f6);}
+.ep-badge.ep-hypothesis{color:var(--think-ink, #73551f);background:var(--think-bg, #f8f5ee);}
+
+/* 五层阅读导航条与章节层标识 */
+.layer-filter-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin:14px 0 18px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  background:var(--paper-soft, var(--paper));
+  border-radius:6px;
+  font-size:13px;
+}
+.layer-filter-bar .lf-label{
+  font:600 12px/1 var(--mono);
+  color:var(--muted);
+  margin-right:4px;
+}
+.layer-filter-bar button{
+  appearance:none;
+  border:1px solid var(--line-strong, var(--line));
+  background:var(--paper);
+  color:var(--ink);
+  padding:4px 10px;
+  border-radius:4px;
+  font:500 12px/1.3 var(--sans);
+  cursor:pointer;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.layer-filter-bar button:hover{border-color:var(--accent);}
+.layer-filter-bar button[aria-pressed="true"]{
+  background:var(--accent-strong, #9f5033);
+  border-color:var(--accent-strong, #9f5033);
+  color:#fff;
+}
+.layer-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin:20px 0 6px;
+  padding:3px 10px;
+  border-radius:4px;
+  border:1px solid var(--line-strong, var(--line));
+  background:var(--paper-soft, var(--paper));
+  font:600 12px/1.4 var(--mono);
+  color:var(--ink-2);
+  letter-spacing:.04em;
+}
+.layer-badge .lb-num{color:var(--accent-strong, #9f5033);font-weight:700;}
+.layer-collapsed{display:none !important;}
+
+/* 多路线学习卡片 */
+.route-switcher{
+  margin:18px 0 22px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:14px 16px;
+  background:var(--paper-soft, var(--paper));
+}
+.route-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 12px;
+}
+.route-tabs button{
+  appearance:none;
+  border:1px solid var(--line-strong, var(--line));
+  background:var(--paper);
+  color:var(--ink);
+  padding:6px 12px;
+  border-radius:5px;
+  font:500 13px/1.3 var(--sans);
+  cursor:pointer;
+}
+.route-tabs button[aria-selected="true"]{
+  background:var(--accent-strong, #9f5033);
+  border-color:var(--accent-strong, #9f5033);
+  color:#fff;
+}
+.route-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+  gap:8px;
+}
+.route-mod{
+  border:1px solid var(--line);
+  background:var(--paper);
+  border-radius:6px;
+  padding:10px 12px;
+  font-size:13px;
+}
+.route-mod .rm-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;}
+.route-mod .rm-id{font:700 12px/1 var(--mono);color:var(--muted);}
+.route-mod .rm-prio{font:600 11px/1.3 var(--mono);padding:1px 6px;border-radius:3px;}
+.route-mod.prio-core{border-left:3px solid var(--accent-strong, #9f5033);}
+.route-mod.prio-core .rm-prio{background:var(--accent-soft, rgba(185,101,67,.12));color:var(--accent-strong, #9f5033);}
+.route-mod.prio-opt{opacity:.82;}
+.route-mod.prio-opt .rm-prio{background:var(--paper-soft);color:var(--muted);border:1px solid var(--line);}
+.route-mod .rm-title{font-weight:600;margin:2px 0 4px;}
+.route-mod .rm-links{font-size:12px;color:var(--muted);}
+.route-mod .rm-links a{margin-right:6px;}
+
+/* ======================================================================== *
  * §4  响应式（与其余三本一致：表格 / 代码块横向滚动，不撑破版心）
  * ======================================================================== */
 .content, .content main{min-width:0}

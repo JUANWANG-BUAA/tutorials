@@ -70,6 +70,12 @@ $$\Bigl\lVert\prod_{l=2}^{L}\operatorname{diag}(\cdot)\Bigr\rVert\le\prod_{l=2}^
 由定理 1.3.1 与 [1.2.5](sec12.md)的方差守恒推导可得两条配对规则：Sigmoid / tanh 配 Xavier（增益 $2/(d_{\text{in}}+d_{\text{out}})$），ReLU 族配 Kaiming（增益 $2/d_{\text{in}}$）。**用错配对的症状不同**：Sigmoid 配 Kaiming 会因增益过大而让 $|z|$ 变大、快速进入饱和区（表现为训练初期损失几乎不降）；ReLU 配 Xavier 会因增益偏小而逐层衰减（表现为深层网络的有效深度变小）。
 :::
 
+### 交互实验 · 深层网络梯度消失与激活/初始化配对 {#sec-1.3-lab}
+
+切换激活函数（Sigmoid / Tanh / ReLU / GELU / SiLU）、调节深度 $L$ 与初始化尺度系数，实时观察梯度范数从输出层回传到第 1 层的对数衰减或爆炸曲线。
+
+<div class="math-lab" data-lab="vanishing-grad"></div>
+
 ## 1.3.4 ReLU 的死亡问题与缓解
 
 ReLU 在 $z\lt0$ 时输出为 $0$ 且导数为 $0$：**如果一个单元对训练集里的所有样本都落在负半区，它的梯度永远是 $0$，参数永远不会被更新**（包括偏置）——这就是「死亡 ReLU」（dying ReLU）。

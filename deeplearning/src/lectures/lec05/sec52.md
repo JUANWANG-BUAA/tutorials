@@ -329,6 +329,12 @@ $$Q^\pi(s_1,\mathrm L)=1+0.5\times2=2.0,\qquad Q^\pi(s_1,\mathrm R)=0+0.5\times4
 :::
 :::
 
+### 交互实验 · GridWorld 硬/软 Bellman 迭代与策略演化 {#sec-5.2-lab}
+
+逐轮点击「迭代 1 步」观察价值如何从终点向外传播；切换为「最大熵软 Bellman（SAC 原理）」并调节折扣 $\gamma$ 与温度 $\alpha$，直观对照硬最大策略与最大熵随机策略（详见 [数学主线三 · 控制与具身桥接](../../foundations/control-embodied-bridge.md)）。
+
+<div class="math-lab" data-lab="rl-bellman"></div>
+
 ## 5.2.7 代码：值迭代求解一个小网格世界
 
 下面的代码把 [5.2.6](sec52.md#sec-5.2.6) 的值迭代写成张量运算：**内层循环只有一行 `max`**——这就是贝尔曼最优方程的向量化形式。环境完全自包含（不需要任何环境库）。

@@ -16,7 +16,7 @@
 |:--|:--|:--|:--|
 | **[2.1 为什么需要序列模型](sec21.md)** | 序列的什么性质让 MLP 失效？任务的形态有哪几种？ | 三个要求：**变长 / 保序 / 参数共享**；参数必须与 $T$ 无关；n-gram 的参数量随阶数指数增长、数据稀疏，这才是需要「学表示」的动机 | 把序列当无序集合；以为「把序列 pad 到定长再用 MLP」是可行方案（参数量与样本量都不允许） |
 | **[2.2 RNN：沿时间展开的权值共享与 BPTT](sec22.md)** | 递推怎么定义、梯度怎么回去、为什么回不去？ | $\boldsymbol h_t=\phi(W_{hh}\boldsymbol h_{t-1}+W_{xh}\boldsymbol x_t+\boldsymbol b_h)$，权重每步复用；BPTT 的梯度含 $\left(\operatorname{diag}(\phi')W_{hh}\right)$ 的连乘，伸缩率由谱半径 / 最大奇异值决定 ⇒ 指数消失或爆炸 | 以为裁剪能治梯度消失（它只治爆炸）；把 $\boldsymbol h_t$ 当成完整记忆（它是定长有损摘要） |
-| **[2.3 门控：LSTM 与 GRU](sec23.md)** | 用什么结构替换「矩阵连乘」？ | 加法式细胞状态 $\boldsymbol c_t=\boldsymbol f_t\odot\boldsymbol c_{t-1}+\boldsymbol i_t\odot\tilde{\boldsymbol c}_t$，$\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}=\operatorname{diag}(\boldsymbol f_t)$；$\boldsymbol f_t\approx1$ 时梯度近似恒等传递 | 以为门控根治了消失；以为 LSTM 训练可以并行；忘记在 batch 之间 detach 隐状态 |
+| **[2.3 门控：LSTM 与 GRU](sec23.md)** | 用什么结构替换「矩阵连乘」？ | 加法式细胞状态 $\boldsymbol c_t=\boldsymbol f_t\odot\boldsymbol c_{t-1}+\boldsymbol i_t\odot\tilde{\boldsymbol c}_t$；**直接状态传递路径**的偏导为 $\left.\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}\right|_{\text{direct}}=\operatorname{diag}(\boldsymbol f_t)$（固定门与候选值，非完整总导数），$\boldsymbol f_t\approx1$ 时该路径近似恒等传递 | 把直接路径偏导当成完整总导数；以为门控根治了消失；以为 LSTM 训练可以并行；忘记在 batch 之间 detach 隐状态 |
 | **[2.4 注意力机制：从压缩瓶颈到查询—键—值](sec24.md)** | 不压缩历史，改成按需回看，该怎么写成一个算子？ | $\operatorname{softmax}(\boldsymbol Q\boldsymbol K^{\mathrm T}/\sqrt{d_k})\boldsymbol V$；softmax 按键维归一；$\sqrt{d_k}$ 把点积方差拉回 1；因果掩码防止看到未来 | 把注意力权重当解释证据；softmax 方向做错；掩码加 0 而不是 $-\infty$；以为自注意力需要两个序列 |
 | **[2.5 Transformer：把注意力堆成主干](sec25.md)** | 只靠注意力 + 前馈能不能建序列模型？ | 多头（子空间并行）+ FFN（位置内变换）+ 残差与 Pre-LN（可深堆）；训练一次前向并行算全部位置，推理逐 token 且要 KV cache | 漏掉因果掩码（训练漂亮、生成崩坏）；LN 位置写反；以为注意力就是全部参数量；把训练并行当成推理并行 |
 | **[2.6 位置编码、长序列与高效注意力](sec26.md)** | 注意力不认识顺序，位置信息怎么注入？平方复杂度怎么摊薄？ | 置换等变 ⇒ 位置是**必需品**；正弦式 / 学习式 / RoPE（分数只依赖相对位移）/ ALiBi；FlashAttention 的分块 + 在线 softmax **不改变数学**，只改变访存；长上下文有三笔账（分数矩阵、FLOPs、KV cache） | 以为位置编码可有可无；以为 RoPE 自带无限外推；以为 FlashAttention 是近似；把 KV cache 当成可以无限增长 |
@@ -32,7 +32,7 @@
 | 3 | $\boldsymbol h_t$ 是**有损摘要**，不是完整记忆 | 固定 $d_h$ 装不下任意长的历史，越早的信息越容易被覆盖 |
 | 4 | BPTT 的梯度含 $\operatorname{diag}(\phi'(\boldsymbol z_k))W_{hh}$ 的**连乘** | 伸缩率由范数（长期由谱半径）决定：$\rho\lt1$ 指数消失、$\rho\gt1$ 指数爆炸 |
 | 5 | **裁剪治爆炸，门控治消失** | 裁剪是等比缩小（乘一个 $\le1$ 的系数），救不回已经接近零的梯度 |
-| 6 | LSTM 的关键是**加法通道**：$\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}=\operatorname{diag}(\boldsymbol f_t)$ | 把「矩阵连乘」换成「逐元素缩放」，$\boldsymbol f_t\approx1$ 时梯度近似恒等传递 |
+| 6 | LSTM 的关键是**加法通道**：直接路径 $\left.\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}\right|_{\text{direct}}=\operatorname{diag}(\boldsymbol f_t)$ | 仅指细胞状态直接传递路径（不含经由 $\boldsymbol h_{t-1}$ 流入各门的间接项）；该路径不含权重矩阵连乘，$\boldsymbol f_t\approx1$ 时近似恒等传递 |
 | 7 | 注意力是 $\operatorname{softmax}(\boldsymbol Q\boldsymbol K^{\mathrm T}/\sqrt{d_k})\boldsymbol V$ | softmax 沿**键维**归一；键负责指路、值负责交货 |
 | 8 | 除以 $\sqrt{d_k}$ 是因为点积的方差恰好是 $d_k$ | 不缩放 ⇒ 分数随维度变大 ⇒ softmax 饱和 ⇒ 梯度趋零 |
 | 9 | 注意力**不含顺序**，位置编码是必需品 | 自注意力置换等变，词序必须显式注入 |

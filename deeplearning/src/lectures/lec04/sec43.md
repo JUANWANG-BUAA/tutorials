@@ -260,6 +260,12 @@ $\beta\gt1$ 鼓励解耦（disentangled）表示、潜空间更规整；$\beta\l
 3. **弱化解码器**：降低解码器容量、或用共享参数 / 更少的自回归依赖。这条在文本 VAE 上几乎是必需的——因为文本的自回归解码器实在太强，不给制约就一定坍塌。
 :::
 
+### 交互实验 · 二维潜空间探索与 $\beta$-VAE KL 权衡 {#sec-4.3-lab}
+
+在左侧二维潜空间点击或拖动点 $\boldsymbol z=(z_1,z_2)$，观察右侧解码形态的连续插值；把权重 $\beta$ 从 $0.05$ 拖到 $4.0$，直观看后验椭圆如何向先验 $\mathcal N(\boldsymbol 0,I)$ 收缩并诱发后验坍塌（ELBO 与 EM 的统一推导见 [数学主线一 · 定理 F1.3](../../foundations/mle-unified.md#thm-f1-3)）。
+
+<div class="math-lab" data-lab="vae-latent"></div>
+
 ## 4.3.7 条件 VAE：让生成可控
 
 ::: def 定义 4.3.3 · 条件变分自编码器（conditional VAE, CVAE） {#def-4.3.3}

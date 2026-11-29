@@ -357,6 +357,16 @@ def leak_probe():
 print("leak probe val_acc =", round(leak_probe(), 3))
 ```
 
+### 交互实验与科研假设审查（Research Lab 3） {#sec-1.7-lab}
+
+结合 [数学主线二 · 偏差—方差与经典机器学习桥接](../../foundations/classical-ml-bridge.md)，在下面实验中调节多项式阶数 $d$、样本量 $N$、噪声 $\sigma$ 与 L2 正则强度 $\log_{10}\lambda$，直接诊断高偏差（欠拟合）与高方差（过拟合）。
+
+<div class="math-lab" data-lab="generalization"></div>
+
+::: research[main,hypothesis,l5] Research Lab 3 · 审查「先全局标准化 + 5 折挑 120 组超参」的虚高 AUC 报告
+前往 [科研验证实验室 · RLab 3](../../labs/research-labs.md#rlab-3)，拆解小样本实验里的预处理泄漏与多重比较选择偏差，并写出合规的嵌套交叉验证协议。
+:::
+
 ## 1.7.8 陷阱与勘误
 
 ::: errata 本节九个高频错误

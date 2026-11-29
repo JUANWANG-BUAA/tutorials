@@ -95,6 +95,7 @@ BOX_TYPES = {
     "intuition": ("box intuition", None),
     "method":  ("box method",  None),
     "errata":  ("box errata",  None),
+    "research": ("box research", None),
     "note":    ("note",        None),
     "preview": ("preview",     None),
     "meta":    ("meta-strip",  None),
@@ -104,45 +105,62 @@ SOL = "sol"
 KNOWN = set(BOX_TYPES) | {PROOF, SOL}
 
 # --------------------------------------------------------------------------- #
-# 盒子优先级（阅读分层）
+# 盒子优先级（阅读分层）与命题性质标记
 # --------------------------------------------------------------------------- #
 # 全书约 400 个盒子，若视觉权重完全相同，读者无法判断「哪些必记、哪些可跳」。
-# 按盒子类型给一个默认优先级，并允许在类型后加 [标记] 覆盖：
+# 按盒子类型给一个默认优先级，并允许在类型后加 [标记] 覆盖，支持逗号组合：
 #
-#     ::: proof[core]   → 这一节的证明就是重点，别跳
-#     ::: thm[skip]     → 这个定理只作背景，第一遍可跳
+#     ::: proof[core]              → 这一节的证明就是重点，别跳
+#     ::: thm[core,theorem]        → 标明「数学定理」性质
+#     ::: method[main,engineering] → 标明「工程经验」性质
+#     ::: research[main,hypothesis,l5] → 第 5 层「科研拓展 · 研究假设」
 #
-# 三个层级：
-#   core —— 必记（定义、定理族、速查表、错误清单）：高对比，复习时的骨架
-#   main —— 主体（例题、方法、直觉、边注、思考）：正常样式
-#   skip —— 第一遍可跳（证明、课程预告）：弱化，二刷再回来
-# 渲染为 <div class="… p-core|p-main|p-skip">，样式见 theme/css/na.css §3。
-# 注意 note / think 默认是 main：书里的「常见错误清单」「速查表」都挂在这两类上，
-# 属于复习骨架；真正可跳的那些已单独标 [skip]。
+# 三个优先级：core / main / skip
+# 四类命题性质：theorem（数学定理）/ empirical（实验结论）/
+#              engineering（工程经验）/ hypothesis（研究假设）
+# 五个学习层次：l1（直觉与问题）/ l2（数学建构）/ l3（交互实验）/
+#              l4（最小实现）/ l5（科研拓展）
 PRIORITY_DEFAULT = {
     "def": "core", "thm": "core", "prop": "core", "cor": "core", "lem": "core",
     "ex": "main", "method": "main", "intuition": "main",
-    "errata": "main", "meta": "main", SOL: "main",
+    "errata": "main", "research": "main", "meta": "main", SOL: "main",
     "note": "main", "think": "main",
     "proof": "skip", "preview": "skip",
 }
 PRIORITIES = ("core", "main", "skip")
-MARKER_RE = re.compile(r"^\[([A-Za-z][\w-]*)\]\s*")
+EPISTEMIC_LABELS = {
+    "theorem": "数学定理",
+    "empirical": "实验结论",
+    "engineering": "工程经验",
+    "hypothesis": "研究假设",
+}
+LAYER_MAP = {"l1": "1", "l2": "2", "l3": "3", "l4": "4", "l5": "5"}
+VALID_MARKERS = set(PRIORITIES) | set(EPISTEMIC_LABELS) | set(LAYER_MAP)
+MARKER_RE = re.compile(r"^\[([A-Za-z0-9_,-]+)\]\s*")
 
 
-def split_marker(raw: str):
-    """剥掉盒子类型后的可选 `[优先级]` 标记，返回 (标记或 None, 剩余标题)。"""
+def split_markers(raw: str):
+    """剥掉盒子类型后的可选 `[优先级,性质,层次]` 标记，返回 (tokens 列表, 剩余标题)。"""
     m = MARKER_RE.match(raw)
     if not m:
-        return None, raw
-    return m.group(1), raw[m.end():]
+        return [], raw
+    tokens = [t.strip() for t in m.group(1).split(",") if t.strip()]
+    return tokens, raw[m.end():]
 
 
-def box_priority(typ: str, marker) -> str:
-    """标记优先；标记非法时退回类型默认值（合法性由 process() 统一报错）。"""
-    if marker in PRIORITIES:
-        return marker
-    return PRIORITY_DEFAULT.get(typ, "main")
+def parse_box_meta(typ: str, tokens: list[str]):
+    """从标记列表中提取 (priority, epistemic, layer)。"""
+    prio = PRIORITY_DEFAULT.get(typ, "main")
+    epistemic = None
+    layer = None
+    for tok in tokens:
+        if tok in PRIORITIES:
+            prio = tok
+        elif tok in EPISTEMIC_LABELS:
+            epistemic = tok
+        elif tok in LAYER_MAP:
+            layer = LAYER_MAP[tok]
+    return prio, epistemic, layer
 
 
 # --------------------------------------------------------------------------- #
@@ -306,11 +324,12 @@ def assign_labels(sections, table: LabelTable) -> None:
                     if typ not in KNOWN:
                         table.errors.append(f"{where}: 未知盒子类型 `:::{typ}`")
                         continue
-                    marker, raw = split_marker(raw)
-                    if marker and marker not in PRIORITIES:
-                        table.errors.append(
-                            f"{where}: 未知盒子优先级 `[{marker}]`"
-                            f"（可用：{'、'.join(PRIORITIES)}）")
+                    tokens, raw = split_markers(raw)
+                    for tok in tokens:
+                        if tok not in VALID_MARKERS:
+                            table.errors.append(
+                                f"{where}: 未知盒子标记 `[{tok}]`"
+                                f"（可用：{'、'.join(sorted(VALID_MARKERS))}）")
                     label, id_ = split_id(raw)
                     if not id_:
                         continue                      # 无锚点则不可被引用
@@ -368,13 +387,15 @@ def parse_tree(content: str, where: str, table: LabelTable):
                 # 未知类型已在第一遍报错；此处按普通文本保留
                 buf.append(line)
                 continue
-            marker, rest = split_marker(m.group(3))
+            tokens, rest = split_markers(m.group(3))
             label, id_ = split_id(rest)
             if id_ and id_ in table.full:
                 label = table.full[id_]
+            prio, epistemic, layer = parse_box_meta(typ, tokens)
             flush()
             node = {"typ": typ, "label": label, "id": id_,
-                    "prio": box_priority(typ, marker), "children": []}
+                    "prio": prio, "epistemic": epistemic, "layer": layer,
+                    "children": []}
             stack[-1].append(("box", node))
             stack.append(node["children"])
             continue
@@ -389,19 +410,34 @@ def parse_tree(content: str, where: str, table: LabelTable):
 def emit_open(node) -> str:
     typ, label, id_ = node["typ"], node["label"], node["id"]
     prio = node.get("prio") or PRIORITY_DEFAULT.get(typ, "main")
+    epistemic = node.get("epistemic")
+    layer = node.get("layer")
     cls = BOX_TYPES[typ][0] if typ in BOX_TYPES else ""
     if cls:
         cls = f"{cls} p-{prio}"
+        if epistemic:
+            cls = f"{cls} ep-{epistemic}"
     attrs = f' id="{id_}"' if id_ else ""
+    if layer:
+        attrs += f' data-layer="{layer}"'
+    if epistemic:
+        attrs += f' data-epistemic="{epistemic}"'
+    ep_html = (
+        f'<span class="ep-badge ep-{epistemic}">{EPISTEMIC_LABELS[epistemic]}</span>'
+        if epistemic else ""
+    )
     if typ in BOX_TYPES:
-        tag = f'<span class="box-tag">{label}</span>' if label else ""
+        if label or ep_html:
+            tag = f'<span class="box-tag">{label}{ep_html}</span>'
+        else:
+            tag = ""
         return f'<div class="{cls}"{attrs}>{tag}'
     if typ == PROOF:
         return (f'<div class="proof p-{prio}"{attrs}>'
-                f'<span class="pf-label">{label or "证明"}</span>')
+                f'<span class="pf-label">{label or "证明"}{ep_html}</span>')
     if typ == SOL:
         return (f'<details class="sol-box p-{prio}"{attrs}>'
-                f'<summary>{label or "解答"}</summary><div class="sol-inner">')
+                f'<summary>{label or "解答"}{ep_html}</summary><div class="sol-inner">')
     raise AssertionError(typ)
 
 

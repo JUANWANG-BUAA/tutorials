@@ -86,3 +86,29 @@
 - [智能体扩展项目](src/exercises/agent-project.md)比较词法检索、无检索回答、单次检索和原生工具调用，要求记录实际观察、引用、安全失败与成本；本地词法基线不冒充模型调用。这是本书扩展，不属于 MIT 官方 Lab。
 - 工具接口曾用真实官方 ABC 文件做小预算流程检查，并用合成预测检查 Lab 2 分母和配对统计；这不是完整训练或研究结论。Lab 3 的四格真实微调及面部数据训练仍须读者在有相应依赖、数据和硬件的环境中运行。
 - 本地 Ollama 的 Qwen3 1.7B 在明确要求检索的单题中产生过一次真实 `lookup` 调用、收到源文观察并给出最终回复；回复还加入了源文未充分支持的细节，说明调用成功不等于回答通过人工证据审查。Qwen3 0.6B 在开发集四题均直接弃答，没有调用工具；这只是小规模流程观察，不是模型排名。
+
+## 第五遍：向「机器智能基础（研究导向版）」升级与第二轮严谨性审计
+
+本轮在不破坏 MIT 6.S191 九讲与三个 Lab 原有 URL 和锚点的前提下，完成五项结构性升级与第二轮数学严谨性审计：
+
+1. **语料隔离与结构化知识图谱**：
+   - 将受版权保护的原版中文教材 PDF 移出发布目录至 `.gitignore` 忽略的本地 `_sources/deeplearning/`，并建立 S/A 分层参考目录。
+   - 新增 `deeplearning/knowledge/concepts.json`（覆盖八大模块 I–VIII、29 个核心概念节点、严格有向无环前置依赖及小节/实验映射）和 `deeplearning/tools/check_knowledge_graph.py` 自动校验脚本。
+2. **三条统一数学原理主线（Foundations）**：
+   - 新增 [最大似然与统一概率框架](src/foundations/mle-unified.md)（统一 MSE / MAE / BCE / 交叉熵 / LLM / VAE-ELBO / 扩散 / 模仿学习 / 最大熵 RL，推导 MAP 与 L2/L1、EM 与 ELBO 的等价性）。
+   - 新增 [经典机器学习与统计学习桥接](src/foundations/classical-ml-bridge.md)（整合偏差—方差分解、学习曲线与上限分析、岭回归正定性、SVM 对偶与核方法到注意力的联系、PCA 与线性自编码器）。
+   - 新增 [强化学习、最优控制与具身世界模型](src/foundations/control-embodied-bridge.md)（推导最大熵 RL / Soft Bellman / SAC、MPC 与 MPPI 路径积分采样控制、行为克隆 $O(H^2\epsilon)$ 与世界模型 $L_f^h$ 指数级误差累积、Diffusion Policy 与 Sim-to-Real）。
+3. **五层学习结构与四类认识论标签**：
+   - 升级 `deeplearning/tools/mathbook.py` 与样式表，支持 `::: research` 科研验证盒子、`[priority,epistemic,layer]` 语法（`数学定理 / 实验结论 / 工程经验 / 研究假设` 徽章与 `01`–`05` 层级切换），重构 [1.5 梯度下降与反向传播](src/lectures/lec01/sec15.md) 为五层可切换阅读结构。
+   - 封面、知识地图与学习路径页新增八大模块映射与四条研究导向路线切换器（机器人与具身智能 / 快速认知 / 数学与算法研究 / AI 系统与底层计算）。
+4. **12 个离线交互数学实验与 6 个科研验证实验室（Research Labs）**：
+   - 新增零外部依赖的 `deeplearning/theme/js/math-labs.js` 与 `math-labs.css`，提供 12 个离线交互数学实验，汇总于 [交互式数学实验室](src/labs/interactive-labs.md) 并分别嵌入第 1–6 讲及三条主线对应小节。
+   - 新增 [科研验证实验室](src/labs/research-labs.md)，包含 6 个面向 AI 时代研究假设的六步审查案例（指数梯度重加权优化器 EGRP 反例、注意力权重归因反例、预处理泄漏与多超参赢家诅咒、扩散/流匹配 NFE 与 CFG 混淆、RL 3-seed 偏差、具身大块长开环与闭环重规划权衡）。
+5. **第二轮数学与代码严谨性审计修正（全部经 Python 实跑验证）**：
+   - **1.5 开篇**：明确 $O(P)\to O(1)$ 指**前向等效次数**的数量级变化，单步总计算复杂度仍为 $O(T_{\text{fwd}})$（约 2–3 倍前向代价），不是常数时间。
+   - **1.5.3**：统一批平均与批求和记号，将 $1/B$ 因子统一归入输出层灵敏度 $\boldsymbol\delta^{(L)}=\partial\mathcal L/\partial\boldsymbol Z^{(L)}$，消除前后定义冲突。
+   - **1.5.4**：修正「降到单精度」的文字矛盾，改为「升到双精度（`float64`）」。
+   - **1.5.5**：NumPy 手写反传与 PyTorch 自动微分改为在**完全相同的训练后权重**上直接比对，加入逐参数 `assert err < 1e-12` 误差断言（实测最大误差约 $1.55\times 10^{-17}$）及 `torch.autograd.gradcheck`。
+   - **1.5 例 1.5.1（审计新发现）**：修正 $\partial\mathcal L/\partial W^{(2)}_2$ 符号错误（因 $a^{(1)}_2 = +0.46212 > 0$，梯度应为 $+0.01132$ 而非 $-0.01132$），并修正中心差分扰动损失值（$\mathcal L_+ = 3.00297\times 10^{-4}$、$\mathcal L_- = 2.99813\times 10^{-4}$）。
+   - **第 2 讲 LSTM 细胞状态梯度**：在 [第 2 讲导览](src/lectures/lec02/overview.md) 及总结、习题、自测卷、回忆卡、勘误中统一写明 $\left.\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}\right|_{\text{direct}}=\operatorname{diag}(\boldsymbol f_t)$ 是**直接状态传递路径偏导**（固定门控与候选态），并非包含经 $\boldsymbol h_{t-1}$ 间接路径的完整总导数。
+   - 新增可一键复跑的 `deeplearning/verification/verify_all.py`（9 项 `unittest` 数值断言，覆写核验上述所有算例、梯度断言、ReLU 分段误差、MLE/MAP/ELBO、PCA/Ridge、Soft-Bellman 压缩映射、世界模型误差界与 Research Labs 反例）。

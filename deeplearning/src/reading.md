@@ -8,12 +8,25 @@
 - 本页侧重课程、书、论文和可视化资源；[附录 B · 开源项目与工具地图](appendix/resources.md)侧重框架、库和工具箱。
 :::
 
-## 一、母本与直接对标
+## 一、母本、分层权威参考书目（S / A 级语料）与直接对标
 
-| 资料 | 入口 | 读什么 / 何时读 |
-|:--|:--|:--|
-| **MIT 6.S191《Introduction to Deep Learning》**（母本） | [introtodeeplearning.com](https://introtodeeplearning.com/)（年份归档如 [/2026](https://introtodeeplearning.com/2026/index.html)、[/2025](https://introtodeeplearning.com/2025/index.html)）｜ 实验仓库 [github.com/MITDeepLearning/introtodeeplearning](https://github.com/MITDeepLearning/introtodeeplearning) | 2026 年九讲 PDF 与三个 Lab。**本教程的九讲顺序以 2026 课表为骨架**；2025 年是十讲，对照见[范围声明](preface-scope.md)。旧路径 `aamini/introtodeeplearning` 不再作为现行仓库 |
-| 本教程的姊妹书（同仓） | [矩阵论](../matrix/index.html) ｜ [数值分析](../numerical/index.html) ｜ [机器人控制技术](../robot/index.html) | 数学基础（矩阵、数值稳定、优化）在别处的系统展开 |
+本教程在 MIT 6.S191 九讲骨架之外，按「先确立数学与统计原理、再派生模型与物理智能系统」的思路，将参考书目分为 S / A 两级（受版权保护的原书 PDF 不进公开仓库，此处给出公开入口与在本教程中的对应章节）：
+
+| 级别 | 书目 / 公开课 | 作者 / 机构 | 公开入口 | 本教程对应主线与章节 |
+|:--|:--|:--|:--|:--|
+| **S** | 《机器学习》（西瓜书） | 周志华 | 出版社正版书（配套公式推演可参阅 [pumpkin-book](https://github.com/datawhalechina/pumpkin-book)） | 偏差—方差分解、评估指标、核方法与集成学习（[经典机器学习桥接](foundations/classical-ml-bridge.md)、[1.7](lectures/lec01/sec17.md)） |
+| **S** | 《统计学习方法》 | 李航 | 出版社正版书 | 经验风险最小化、结构风险与正则化、对偶与最大间隔、EM 算法（[最大似然主线](foundations/mle-unified.md)、[经典机器学习桥接](foundations/classical-ml-bridge.md)） |
+| **S** | Stanford CS229 / Coursera ML 讲义 | Andrew Ng | [cs229.stanford.edu](https://cs229.stanford.edu) | 正规方程与岭回归、误差分析、学习曲线、上限分析与数据诊断（[经典机器学习桥接](foundations/classical-ml-bridge.md)、[工具箱](toolbox.md)） |
+| **S** | *Probabilistic Machine Learning*（Vol. 1–2） | Kevin P. Murphy | [probml.github.io/pml-book](https://probml.github.io/pml-book/) | 统一概率建模、MLE/MAP、变分推断与生成模型（[最大似然主线](foundations/mle-unified.md)、[第 4 讲](lectures/lec04/overview.md)） |
+| **S** | *Reinforcement Learning: An Introduction*（2nd ed.） | R. Sutton, A. Barto | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | MDP、Bellman 方程、动态规划、TD 与策略梯度（[第 5 讲](lectures/lec05/overview.md)、[控制与具身桥接](foundations/control-embodied-bridge.md)） |
+| **S** | *PRML* & *Deep Learning: Foundations and Concepts* | C. M. Bishop | [bishopbook.com](https://www.bishopbook.com) | 概率图模型、高斯先验、变分近似与现代深度学习数学基础（[最大似然主线](foundations/mle-unified.md)、[第 1、4 讲](lectures/lec01/overview.md)） |
+| **A** | **MIT 6.S191**（课程母本） | A. Amini 等 | [introtodeeplearning.com](https://introtodeeplearning.com/) ｜ [MITDeepLearning/introtodeeplearning](https://github.com/MITDeepLearning/introtodeeplearning) | 2026 九讲骨架与三个软件 Lab（见[范围声明](preface-scope.md)） |
+| **A** | *Mathematics for Machine Learning* | M. P. Deisenroth 等 | [mml-book.github.io](https://mml-book.github.io) | 矩阵微积分、特征分解、PCA 与概率分布先修（[先修工具箱](prerequisite.md)、[经典机器学习桥接](foundations/classical-ml-bridge.md)） |
+| **A** | *Convex Optimization* | S. Boyd, L. Vandenberghe | [web.stanford.edu/~boyd/cvxbook](https://web.stanford.edu/~boyd/cvxbook/) | 光滑凸函数梯度下降步长条件、KKT 与对偶（[1.5](lectures/lec01/sec15.md)、[经典机器学习桥接](foundations/classical-ml-bridge.md)） |
+| **A** | *Elements of Information Theory* | T. Cover, J. Thomas | 出版社正版书 | 熵、交叉熵、KL 散度、互信息与最大熵原理（[1.4](lectures/lec01/sec14.md)、[最大似然主线](foundations/mle-unified.md)） |
+| **A** | MIT 6.8210 *Underactuated Robotics* & 6.4210 *Robotic Manipulation* | Russ Tedrake | [underactuated.mit.edu](https://underactuated.mit.edu) ｜ [manipulation.mit.edu](https://manipulation.mit.edu) | 动态规划、MPC、轨迹优化、模仿学习与物理接触控制（[控制与具身桥接](foundations/control-embodied-bridge.md)、[6.5–6.6](lectures/lec06/sec65.md)） |
+| **A** | UC Berkeley CS285 & Stanford CS336 | Sergey Levine / Percy Liang 等 | [CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) ｜ [CS336](https://stanford-cs336.github.io) | 最大熵 RL / SAC / 离线 RL（[控制与具身桥接](foundations/control-embodied-bridge.md)）；大模型底层系统与并行训练（[第 9 讲](lectures/lec09/overview.md)） |
+| 同仓姊妹书 | 矩阵论 / 数值分析 / 机器人控制技术 | 同仓库 | [矩阵论](../matrix/index.html) ｜ [数值分析](../numerical/index.html) ｜ [机器人控制技术](../robot/index.html) | 矩阵微分、数值稳定与物理控制的展开版本 |
 
 ## 二、体系化教材与公开课（按「先读谁」排序）
 

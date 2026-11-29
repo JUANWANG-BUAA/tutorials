@@ -317,6 +317,16 @@ for step in range(total_steps):
         print(f"step {step:4d} lr {sched.get_last_lr()[0]:.2e} grad_norm(before clip) {total_norm:.3f}")
 ```
 
+### 交互实验与科研假设审查（Research Lab 1） {#sec-1.6-lab}
+
+在下面实验中把条件数 $\kappa$ 拉大到 $30\sim40$，比较动量 $\beta=0$（纯 SGD）与 $\beta=0.85$ 的轨迹差异，再一键执行特征缩放（$\kappa\to 1$）观察几何改善。
+
+<div class="math-lab" data-lab="gd-contour"></div>
+
+::: research[main,hypothesis,l5] Research Lab 1 · 审查 AI 提出的「自适应梯度指数重加权」优化器
+学完 SGD、Momentum 与 AdamW 后，请前往 [科研验证实验室 · RLab 1](../../labs/research-labs.md#rlab-1) 审查一条典型的 AI 优化器创新声明：检查它是否等价于学习率缩放、构造 1D 二次型发散反例，并设计剥离学习率混杂的消融实验。
+:::
+
 ## 1.6.9 陷阱与勘误
 
 ::: errata 本节八个高频错误

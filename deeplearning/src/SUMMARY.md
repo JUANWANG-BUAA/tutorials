@@ -16,6 +16,12 @@
 - [先修工具箱：数学、张量与自动微分](prerequisite.md)
 - [工程工具箱：环境、调试与实验管理](toolbox.md)
 
+# 数学与原理主线（Foundations）
+
+- [数学主线一 · 最大似然与统一概率框架](foundations/mle-unified.md)
+- [数学主线二 · 经典机器学习与统计学习桥接](foundations/classical-ml-bridge.md)
+- [数学主线三 · 强化学习、最优控制与具身世界模型](foundations/control-embodied-bridge.md)
+
 # 正文 · 九讲
 
 - [九讲导览](lectures/overview.md)
@@ -176,8 +182,10 @@
 - [闭卷回忆卡](lectures/lec09/recall-cards.md)
 - [综合自测卷](lectures/lec09/mock-exam.md)
 
-# 实验 · 三个 Lab
+# 实验 · 交互数学实验室、科研验证与三个 Lab
 
+- [交互式数学实验室（12 个离线实验）](labs/interactive-labs.md)
+- [科研验证实验室（Research Labs）](labs/research-labs.md)
 - [Lab 1 · 深度学习入门与音乐生成](labs/lab1.md)
 - [Lab 2 · 人脸分类与算法去偏](labs/lab2.md)
 - [Lab 3 · 微调一个大语言模型](labs/lab3.md)

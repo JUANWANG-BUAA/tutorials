@@ -7,8 +7,8 @@
 # 内容源在 src/，全部为 Markdown；不要手工编辑 book/ 下的产物。
 
 [book]
-title = "深度学习导论 · 定制教程"
-description = "第 1–9 讲：导论 · 序列建模 · 计算机视觉 · 生成建模 · 强化学习 · 新前沿 · AI 三法则 · AI for Science · 大规模并行训练 —— 依据 MIT 6.S191《Introduction to Deep Learning》与公开讲义整理扩充的定制教程"
+title = "机器智能基础 · 深度学习导论（研究导向版）"
+description = "Foundations of Machine Intelligence：从数学第一性原理（最大似然、优化、自动微分、变分推断、最优控制）出发，整合 MIT 6.S191 九讲与经典统计学习/强化学习/具身控制体系，配 12 个离线交互数学实验与科研验证实验室。"
 language = "zh-CN"
 src = "src"
 
@@ -22,8 +22,8 @@ preferred-dark-theme = "coal"
 # 排版 = 阅读偏好层（theme/css/prefs.css + theme/js/prefs.js + theme/head.hbs：
 # 字体 / 字号 / 间距 / 版心）。prefs.css 必须排在最后：读者偏好靠「同特异性 +
 # 后加载」覆盖权威样式表；head.hbs 在首帧前落 data-* 属性，避免首屏闪烁。
-additional-css = ["theme/css/base.css", "theme/css/deeplearning.css", "theme/css/katex.css", "theme/css/framework.css", "theme/css/reference-preview.css", "theme/css/reading-return.css", "theme/css/atlas.css", "theme/css/rhine.css", "theme/css/prefs.css"]
-additional-js = ["theme/js/prefs-config.js", "theme/js/page-extras.js", "theme/js/deeplearning.js", "theme/js/search-cjk.js", "theme/js/framework-core.js", "theme/js/framework-nav.js", "theme/js/framework-media.js", "theme/js/framework-text.js", "theme/js/reference-preview.js", "theme/js/reading-return.js", "theme/js/prefs.js", "theme/js/rhine.js", "theme/js/atlas.js", "theme/js/calculators.js"]
+additional-css = ["theme/css/base.css", "theme/css/deeplearning.css", "theme/css/math-labs.css", "theme/css/katex.css", "theme/css/framework.css", "theme/css/reference-preview.css", "theme/css/reading-return.css", "theme/css/atlas.css", "theme/css/rhine.css", "theme/css/prefs.css"]
+additional-js = ["theme/js/prefs-config.js", "theme/js/page-extras.js", "theme/js/deeplearning.js", "theme/js/search-cjk.js", "theme/js/framework-core.js", "theme/js/framework-nav.js", "theme/js/framework-media.js", "theme/js/framework-text.js", "theme/js/reference-preview.js", "theme/js/reading-return.js", "theme/js/prefs.js", "theme/js/rhine.js", "theme/js/atlas.js", "theme/js/calculators.js", "theme/js/math-labs.js"]
 # 标题里已含「1.2」这类编号，隐藏 mdBook 自己的位置编号，避免出现重复数字。
 # 仓库与「编辑此页」：读者发现笔误可直接改（mdBook 原生的两处入口，见菜单栏右侧）。
 # edit-url-template 里的 {path} 是相对本书根目录的路径（含 src/），故前缀只写到子目录。

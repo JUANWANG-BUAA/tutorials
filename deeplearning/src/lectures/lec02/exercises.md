@@ -20,7 +20,7 @@
 
 **A3.** 「LSTM 的 $\boldsymbol c_t$ 与 $\boldsymbol h_t$ 是同一个向量的两个名字，框架返回的 `h_n` 就是全部状态。」（依据：[定义 2.3.1](sec23.md#def-2.3.1)、[定理 2.3.1](sec23.md#thm-2.3.1)、[2.3.8](sec23.md#sec-2.3.8)）
 ::: sol 答案
-**错。** $\boldsymbol c_t$ 是内部的**细胞状态**（长期记忆，不对外输出），$\boldsymbol h_t=\boldsymbol o_t\odot\tanh(\boldsymbol c_t)$ 是把记忆读出来的部分。两者的雅可比也不同：$\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}=\operatorname{diag}(\boldsymbol f_t)$（不含 $W$ 的加法通道），而读出路径每次都被 $\operatorname{diag}(\boldsymbol o_t)\operatorname{diag}(1-\tanh^2)$ 打折。框架接口同样如此：`nn.LSTM` 返回 `output`（只含各步 $\boldsymbol h$）与 `(h_n, c_n)` **一对**状态——做状态传递或检查点恢复时两个都要带上（`nn.GRU` 只有一个状态）。
+**错。** $\boldsymbol c_t$ 是内部的**细胞状态**（长期记忆，不对外输出），$\boldsymbol h_t=\boldsymbol o_t\odot\tanh(\boldsymbol c_t)$ 是把记忆读出来的部分。两者的雅可比也不同：细胞状态直接传递路径的偏导为 $\left.\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}\right|_{\text{direct}}=\operatorname{diag}(\boldsymbol f_t)$（不含 $W$ 的加法通道，完整总导数还包含经由 $\boldsymbol h_{t-1}$ 流入各门的间接项），而读出路径每次都被 $\operatorname{diag}(\boldsymbol o_t)\operatorname{diag}(1-\tanh^2)$ 打折。框架接口同样如此：`nn.LSTM` 返回 `output`（只含各步 $\boldsymbol h$）与 `(h_n, c_n)` **一对**状态——做状态传递或检查点恢复时两个都要带上（`nn.GRU` 只有一个状态）。
 :::
 
 **A4.** 「因果掩码用 `0` 作为被掩位置的值，效果与 $-\infty$ 相同。」（依据：[定义 2.4.5](sec24.md#def-2.4.5)、[2.4.5](sec24.md#sec-2.4.5)）

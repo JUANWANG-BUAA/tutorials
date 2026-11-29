@@ -163,6 +163,16 @@ $$\boldsymbol a^{(K)}\ \to\ \cdots\ \to\ \boldsymbol a^{(0)},\qquad \boldsymbol 
 | π0 式流匹配 | 连续（速度场） | 多峰 + 少步采样、块级生成 | 工程较新、配方敏感 | 长时程、多任务、高频控制 |
 :::
 
+### 交互实验与科研假设审查（Research Lab 6） {#sec-6.5-lab}
+
+将本节的动作分块与闭环重规划同 [数学主线三 · 最优控制 / MPPI 与复合误差界](../../foundations/control-embodied-bridge.md) 对照：在下方实验中调节规划/分块长度 $H$、单步模型误差 $\epsilon_m$，并切换「开环执行」与「闭环重规划」，直观观察误差累积如何决定避障成败。
+
+<div class="math-lab" data-lab="mpc-worldmodel"></div>
+
+::: research[main,hypothesis,l5] Research Lab 6 · 审查「拉长动作分块 H=64 与更大世界模型必提真机成功率」假说
+前往 [科研验证实验室 · RLab 6](../../labs/research-labs.md#rlab-6)，解耦预测块长 $H$ 与执行重规划周期 $k$，设计抗动态扰动压力测试与盲测消融方案。
+:::
+
 ## 6.5.5 数据从哪来：三条来源与各自的天花板 {#sec-6.5.5}
 
 具身智能的瓶颈几乎不在模型，而在**数据**。这一小节把三条来源的天花板说清。

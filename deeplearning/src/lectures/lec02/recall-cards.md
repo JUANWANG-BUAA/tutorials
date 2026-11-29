@@ -26,7 +26,7 @@ $\boldsymbol z_k=W_{hh}\boldsymbol h_{k-1}+W_{xh}\boldsymbol x_k+\boldsymbol b_h
 
 **A5.** 写出 LSTM 的三门与细胞状态更新式，并说明 $\boldsymbol c_t$ 与 $\boldsymbol h_t$ 的分工。
 ::: sol
-$\boldsymbol f_t,\boldsymbol i_t,\boldsymbol o_t=\sigma(W[\boldsymbol h_{t-1},\boldsymbol x_t]+\boldsymbol b)$，$\tilde{\boldsymbol c}_t=\tanh(\cdot)$，$\boldsymbol c_t=\boldsymbol f_t\odot\boldsymbol c_{t-1}+\boldsymbol i_t\odot\tilde{\boldsymbol c}_t$，$\boldsymbol h_t=\boldsymbol o_t\odot\tanh(\boldsymbol c_t)$。$\boldsymbol c_t$ 是内部**长期记忆**（不对外输出），$\boldsymbol h_t$ 是读出来给输出层与门控用的部分；$\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}=\operatorname{diag}(\boldsymbol f_t)$ 就是那条**加法通道**（[定义 2.3.1](sec23.md#def-2.3.1)）。（✓ / △ / ×）
+$\boldsymbol f_t,\boldsymbol i_t,\boldsymbol o_t=\sigma(W[\boldsymbol h_{t-1},\boldsymbol x_t]+\boldsymbol b)$，$\tilde{\boldsymbol c}_t=\tanh(\cdot)$，$\boldsymbol c_t=\boldsymbol f_t\odot\boldsymbol c_{t-1}+\boldsymbol i_t\odot\tilde{\boldsymbol c}_t$，$\boldsymbol h_t=\boldsymbol o_t\odot\tanh(\boldsymbol c_t)$。$\boldsymbol c_t$ 是内部**长期记忆**（不对外输出），$\boldsymbol h_t$ 是读出来给输出层与门控用的部分；直接状态传递路径 $\left.\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}\right|_{\text{direct}}=\operatorname{diag}(\boldsymbol f_t)$（不含经由 $\boldsymbol h_{t-1}$ 的间接项）就是那条**加法通道**（[定义 2.3.1](sec23.md#def-2.3.1)）。（✓ / △ / ×）
 :::
 
 **A6.** 写出 GRU 的两个门与更新式，并说明它与 LSTM 在自由度上的差别。

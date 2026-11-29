@@ -323,6 +323,16 @@ $$\boldsymbol y^{\mathrm E}_1=(\tfrac12,0)+\tfrac12(1,1)=(1,\tfrac12),\quad \bol
 **选型顺序建议**：① 先定**延迟预算**（每张图的毫秒数）→ 决定是否需要少步；② 再定**质量预算**（可接受的重建上限 / FID 区间）→ 决定是否用感知压缩与压缩率；③ 最后定**训练预算**（能否承担蒸馏 / 重流化 / 数十亿参数主干）。
 :::
 
+### 交互实验与科研假设审查（Research Lab 4） {#sec-4.6-lab}
+
+比较 **Flow Matching 直线 ODE** 与 **Diffusion 弯曲去噪 SDE** 在不同采样步数（NFE）下把高斯噪声搬运到多峰目标分布的粒子轨迹与误差差异。
+
+<div class="math-lab" data-lab="diffusion-flow"></div>
+
+::: research[main,hypothesis,l5] Research Lab 4 · 审查「少步生成 FID 下降归功于新损失函数」假设
+前往 [科研验证实验室 · RLab 4](../../labs/research-labs.md#rlab-4)，剥离 NFE、CFG 引导尺度、EMA 衰减与采样器阶数四重混杂，并设计直度验证实验。
+:::
+
 ## 4.6.5 GAN 的复辟：对抗蒸馏 {#sec-4.6.5}
 
 [4.4](sec44.md)讨论了 GAN 作为生成主干的方法；在少步生成中，对抗训练又被用来加速扩散。具体做法是结合预训练扩散模型的得分信息与判别器的真假信号，训练一步学生模型：

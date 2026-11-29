@@ -1,6 +1,25 @@
-# 最小必读路径
+# 最小必读路径与多路线学习视图
 
-下面按可用时间与学习目的列出五条路线，每条只列必读页，其余可以跳过。读完后，要检查自己能否讲清所学内容。
+本页提供两套选路方式：先按**个人目标与研究方向**从四条长期路线里确定重点模块，再按**当前可用时间**选择对应的速通或实操预算。
+
+## 按方向选择四条研究导向路线（八大模块映射）
+
+点击下方标签可高亮对应方向的重点模块并直接进入各章节；无脚本环境下可直接对照紧随其后的路线表。
+
+<div class="route-switcher" data-route-switcher data-base="../"></div>
+
+| 路线 | 重点模块（I–VIII） | 建议推进顺序 | 必做实验与验证 |
+|:--|:--|:--|:--|
+| **机器人与具身智能（推荐主线）** | I、II、IV、V、VI、VIII | [主线一](../foundations/mle-unified.md) → [1.4–1.7](../lectures/lec01/sec14.md) → [4.5–4.6](../lectures/lec04/sec45.md) → [第 5 讲](../lectures/lec05/overview.md) → [主线三](../foundations/control-embodied-bridge.md) → [6.5–6.6](../lectures/lec06/sec65.md) | Bellman / MPC 交互实验、[RLab 5–6](../labs/research-labs.md) |
+| **快速建立深度学习认知** | I、II、III、IV | [1.1–1.5](../lectures/lec01/sec11.md)（只开 01–03 层）→ [2.4–2.5](../lectures/lec02/sec24.md) → [3.1–3.5](../lectures/lec03/sec31.md) → [4.3–4.6](../lectures/lec04/sec43.md) | [交互式数学实验室](../labs/interactive-labs.md)前 9 个实验 |
+| **数学与算法研究** | I、II、III、IV、V、VIII | [主线一](../foundations/mle-unified.md) → [主线二](../foundations/classical-ml-bridge.md) → [1.5 完整五层](../lectures/lec01/sec15.md) → [第 4–5 讲](../lectures/lec04/overview.md) → [科研实验室](../labs/research-labs.md) | 6 个 Research Labs + 本地运行 `verify_all.py` |
+| **AI 系统与底层计算** | I、II、III、VII、VIII | [1.2 & 1.5](../lectures/lec01/sec12.md) → [2.5–2.7](../lectures/lec02/sec25.md) → [第 9 讲](../lectures/lec09/overview.md) → [附录 D 计算器](../appendix/calculators.md) → [Lab 3](../labs/lab3.md) | 显存账本验证、Lab 3 LoRA 四格实验 |
+
+---
+
+## 按可用时间选择五条预算路径
+
+下面按可用时间与学习目的列出五条预算路线，每条只列必读页，其余可以跳过。读完后，要检查自己能否讲清所学内容。
 
 ## 路线 1 · 我有 2 小时（考前 / 面试前速通）
 

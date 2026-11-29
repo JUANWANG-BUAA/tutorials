@@ -1,8 +1,37 @@
 # 全书知识地图
 
-这张图是全书唯一的全局导航：汇总九讲之间的关系，帮助你决定从哪一讲开始。
+这张图是全书的全局导航：一方面用**八大原理模块（I–VIII）**把数学原理、神经网络、控制与系统连成一体，另一方面完整保留 **MIT 6.S191 九讲**的章节对应，帮助你决定从哪一页开始。
 
-## 一张图：一个范式，四条支线，三个收束
+## 按研究目标切换八大模块（I–VIII）
+
+<div class="route-switcher" data-route-switcher data-base=""></div>
+
+| 模块 | 主题 | 统一问题 | 对应主线与九讲入口 | 交互与科研实验 |
+|:--|:--|:--|:--|:--|
+| **I** | 学习的数学基础 | 如何把任务写成可微的概率与优化目标？ | [最大似然主线](foundations/mle-unified.md)、[1.4–1.6](lectures/lec01/sec14.md) | 损失对照、梯度等高线、计算图、[RLab 1](labs/research-labs.md) |
+| **II** | 神经网络与表征学习 | 网络如何逼近函数并控制泛化误差？ | [经典 ML 桥接](foundations/classical-ml-bridge.md)、[1.1–1.3、1.7](lectures/lec01/sec12.md) | ReLU 逼近、梯度消失、偏差方差、[RLab 3](labs/research-labs.md) |
+| **III** | 现代神经网络架构 | 如何把序列、空间与选择性先验写进架构？ | [第 2 讲](lectures/lec02/overview.md)、[第 3 讲](lectures/lec03/overview.md) | 卷积感受野、Attention QKV、[RLab 2](labs/research-labs.md) |
+| **IV** | 概率建模与生成智能 | 如何从拟合均值走向采样复杂高维分布？ | [最大似然主线](foundations/mle-unified.md)、[第 4 讲](lectures/lec04/overview.md) | VAE 潜空间、扩散 vs 流匹配、[RLab 4](labs/research-labs.md) |
+| **V** | 决策、强化学习与控制 | 如何在环境反馈与约束下规划最优策略？ | [第 5 讲](lectures/lec05/overview.md)、[控制与具身桥接](foundations/control-embodied-bridge.md) | Bellman 网格、[RLab 5](labs/research-labs.md) |
+| **VI** | 具身智能与世界模型 | 智能体如何在物理世界闭环控制与泛化？ | [控制与具身桥接](foundations/control-embodied-bridge.md)、[6.5–6.6](lectures/lec06/sec65.md) | MPC/MPPI 与世界模型、[RLab 6](labs/research-labs.md) |
+| **VII** | 智能计算系统 | 模型超出单卡后如何切分显存与通信？ | [第 9 讲](lectures/lec09/overview.md)、[附录 D 计算器](appendix/calculators.md) | 显存与 LoRA 账本、Lab 3 |
+| **VIII** | 智能研究方法论 | 如何独立审查假设、消融实验与科学边界？ | [科研实验室](labs/research-labs.md)、[6.7](lectures/lec06/sec67.md)、[第 7–8 讲](lectures/lec07/overview.md) | 6 个完整 Research Labs |
+
+## 一条贯通全书的数学主线：最大似然与概率推断
+
+学习时不要把各讲当成彼此孤立的算法清单。七类核心技术共享同一个出发点——在给定假设下最大化对数似然（或带熵/先验正则的变分下界），详细推导见[数学主线一 · 最大似然与统一概率框架](foundations/mle-unified.md)：
+
+| 技术 | 共同数学机制 | 对应章节 |
+|:--|:--|:--|
+| 线性回归 / MSE | 高斯噪声假设下的最大似然 | [主线一](foundations/mle-unified.md)、[1.4](lectures/lec01/sec14.md) |
+| 分类网络 / 交叉熵 | 分类分布下的最大似然 | [主线一](foundations/mle-unified.md)、[1.4](lectures/lec01/sec14.md) |
+| 大语言模型（LLM） | 自回归条件概率链式分解的 MLE | [2.5](lectures/lec02/sec25.md)、[6.1](lectures/lec06/sec61.md) |
+| VAE | 近似最大化边缘对数似然（ELBO） | [主线一](foundations/mle-unified.md)、[4.3](lectures/lec04/sec43.md) |
+| 扩散模型与流匹配 | 变分下界 / 分数估计 / 概率流 ODE | [4.5–4.6](lectures/lec04/sec45.md) |
+| 模仿学习（BC / Diffusion Policy） | 条件动作分布的最大似然或去噪建模 | [主线三](foundations/control-embodied-bridge.md)、[6.5](lectures/lec06/sec65.md) |
+| 最大熵强化学习（SAC） | 熵正则化回报最大化与概率控制推断 | [主线三](foundations/control-embodied-bridge.md)、[第 5 讲](lectures/lec05/overview.md) |
+
+## 一张图：九讲骨架（一个范式，四条支线，三个收束）
 
 ```text
                   ┌──────────────────────────────────────────────────┐

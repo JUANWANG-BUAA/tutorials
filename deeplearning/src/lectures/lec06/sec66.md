@@ -231,6 +231,12 @@ $$e_H=\epsilon H\le0.10\ \Longrightarrow\ H\le\frac{0.10}{0.02}=5\ \text{步}.$$
 :::
 :::
 
+### 交互实验 · 世界模型多步滚动误差累积与闭环恢复 {#sec-6.6-lab}
+
+把上方例题的误差放大公式搬到二维避障滚动控制里：增大单步预测误差 $\epsilon_m$ 或拉长开环时域 $H$，对比纯开环推演与滚动闭环（MPC/MPPI）的轨迹分叉（理论推导见 [数学主线三 · 定理 F3.2](../../foundations/control-embodied-bridge.md#thm-f3-2)）。
+
+<div class="math-lab" data-lab="mpc-worldmodel"></div>
+
 ## 6.6.8 可交互环境生成与「世界模拟器」之争 {#sec-6.6.8}
 
 ::: method 两条路线的代表工作 {#method-6.6.4}

@@ -132,6 +132,12 @@ $$g(\boldsymbol x)=\sum_{i=1}^{m}v_i\,\phi\bigl(\boldsymbol w_i^{\mathrm T}\bold
 - Pinkus, *Approximation Theory of the MLP Model in Neural Networks*（1999，综述）——进一步讨论**逼近速率**（给定 $m$ 的误差界），比「存在性」更有工程意义。
 :::
 
+### 交互实验 · ReLU 分段线性函数如何逼近正弦曲线 {#sec-1.2-lab}
+
+通用逼近定理容易读成抽象口号。下面这个离线实验把正弦函数直接写成带线性项的单隐层 ReLU 精确插值表达式 $f(x)=b+ax+\sum_{i=1}^{m-1} c_i\max(0,x-t_i)$（非训练所得）：每一个 ReLU 在折点 $t_i$ 处把斜率弯折 $c_i$。拖动分段数 $m$（2、4、12、24），直接观察误差随宽度下降的速率。
+
+<div class="math-lab" data-lab="relu-approx"></div>
+
 ## 1.2.4 深度 vs 宽度：分段线性视角与表达效率
 
 通用逼近定理对「单隐藏层」和「深网络」一视同仁，这容易让人误以为深没有额外价值。**深度的价值在于表达效率**：达到同样的逼近精度，深网络往往能用少得多的参数，或者说同样的参数量能表达更复杂的函数。

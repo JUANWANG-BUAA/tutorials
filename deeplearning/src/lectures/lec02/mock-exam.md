@@ -111,7 +111,7 @@ $$\frac{\partial h_t}{\partial h_{t-n}}=\prod_{k=t-n+1}^{t}w\,\phi'(z_k)=w^{n}\p
 
 **(c)** 衰减：$n^\star=\dfrac{-7}{\log_{10}0.95}\approx314$ 步；爆炸：$\dfrac{7}{\log_{10}1.05}\approx169$ 步（中间量从 $1$ 涨到 $10^{7}$）。
 
-**(d)** **裁剪**作用在更新之前：$\boldsymbol g\leftarrow\boldsymbol g\cdot\min(1,c/\lVert\boldsymbol g\rVert)$，把爆炸方向的**单步位移**压回阈值内（$\rho\gt1$ 那一侧的安全网），但它不改变连乘结构。**门控**改的是公式本身：把状态更新写成 $\boldsymbol c_t=\boldsymbol f_t\odot\boldsymbol c_{t-1}+\boldsymbol i_t\odot\tilde{\boldsymbol c}_t$，于是 $\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}=\operatorname{diag}(\boldsymbol f_t)$——**既不含 $W$、也不含 $\phi'$**，且因子严格在 $(0,1)$ 内（只衰减、不放大），并且「保留多久」成了可学、可条件化的门值（[定理 2.2.3](sec22.md#thm-2.2.3)、[定理 2.3.1](sec23.md#thm-2.3.1)、[方法 2.2.2](sec22.md#method-2.2.2)）。
+**(d)** **裁剪**作用在更新之前：$\boldsymbol g\leftarrow\boldsymbol g\cdot\min(1,c/\lVert\boldsymbol g\rVert)$，把爆炸方向的**单步位移**压回阈值内（$\rho\gt1$ 那一侧的安全网），但它不改变连乘结构。**门控**改的是公式本身：把状态更新写成 $\boldsymbol c_t=\boldsymbol f_t\odot\boldsymbol c_{t-1}+\boldsymbol i_t\odot\tilde{\boldsymbol c}_t$，于是直接状态传递路径的偏导 $\left.\partial\boldsymbol c_t/\partial\boldsymbol c_{t-1}\right|_{\text{direct}}=\operatorname{diag}(\boldsymbol f_t)$（固定门与候选值，非包含间接路径的完整总导数）——**该路径既不含 $W$、也不含 $\phi'$**，且因子严格在 $(0,1)$ 内（只衰减、不放大），并且「保留多久」成了可学、可条件化的门值（[定理 2.2.3](sec22.md#thm-2.2.3)、[定理 2.3.1](sec23.md#thm-2.3.1)、[方法 2.2.2](sec22.md#method-2.2.2)）。
 
 **评分**：(a) 3 分（单步雅可比 1 + 连乘 1 + 界 1）；(b) 2 分（两行各 1，数值错一处扣 0.5）；(c) 2 分（两式各 1）；(d) 3 分（裁剪 1 + 门控两项改动 2）。
 :::
