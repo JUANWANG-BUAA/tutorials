@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -19,16 +20,78 @@ EXTENSIONS = {".js", ".css", ".woff", ".woff2", ".ttf", ".otf", ".eot"}
 CSS_URL = re.compile(r"url\(\s*(['\"]?)([^)'\"]+)\1\s*\)")
 REFERENCE = re.compile(r'''((?:src|href|data-scene|data-glossary)\s*=\s*["'])([^"']+)(["'])''', re.I)
 SEARCH_URL = re.compile(r'''(window\.path_to_searchindex_js\s*=\s*["'])([^"']+)(["'])''')
+SCRIPT_TAG = re.compile(r'<script\b[^>]*\bsrc="[^"]+"[^>]*>\s*</script>')
+
+
+def _rewrite_html_chunk(args: tuple[list[str], str, dict[str, str], str, str]) -> None:
+    pages, root_str, mapping_str, client_str, worker_str = args
+    for page_str in pages:
+        page_dir = os.path.dirname(page_str)
+        text = Path(page_str).read_text(encoding="utf-8")
+        if 'data-glossary="1"' in text:
+            rel_parts = os.path.relpath(page_str, root_str).split(os.sep)
+            glossary_str = os.path.join(root_str, rel_parts[0], "glossary.json")
+            pooled_glossary = mapping_str.get(glossary_str)
+            if pooled_glossary:
+                rel_g = os.path.relpath(pooled_glossary, page_dir).replace(os.sep, "/")
+                text = text.replace('data-glossary="1"', 'data-glossary="' + rel_g + '"')
+
+        def replace(match: re.Match[str]) -> str:
+            value = match[2]
+            parsed = urlsplit(html.unescape(value))
+            if parsed.scheme or parsed.netloc or not parsed.path or parsed.path.startswith("/"):
+                return match[0]
+            cand = os.path.normpath(os.path.join(page_dir, unquote(parsed.path)))
+            mapped = mapping_str.get(cand)
+            if mapped is None:
+                return match[0]
+            suffix = value[len(urlsplit(value).path):]
+            rel_t = os.path.relpath(mapped, page_dir).replace(os.sep, "/")
+            return match[1] + rel_t + suffix + match[3]
+
+        text = REFERENCE.sub(replace, text)
+        text = SEARCH_URL.sub(replace, text)
+
+        seen_prefs = False
+
+        def dedupe(match: re.Match[str]) -> str:
+            nonlocal seen_prefs
+            if "prefs-config-" not in match[0]:
+                return match[0]
+            if seen_prefs:
+                return ""
+            seen_prefs = True
+            return match[0]
+
+        text = SCRIPT_TAG.sub(dedupe, text)
+        rel_client = os.path.relpath(client_str, page_dir).replace(os.sep, "/")
+        rel_worker = os.path.relpath(worker_str, page_dir).replace(os.sep, "/")
+        loader = f'<script defer src="{rel_client}" data-worker="{rel_worker}"></script>'
+        text = text.replace("</body>", loader + "\n</body>")
+        Path(page_str).write_text(text, encoding="utf-8")
 
 
 def optimize(root: Path) -> dict:
     root = root.resolve()
+    root_str = str(root)
     pool = root / "shared/cache"
     if pool.exists():
         raise ValueError("Asset pooling runs once per clean build; rebuild before repeating it")
     pool.mkdir(parents=True)
-    originals = sorted(p for p in root.rglob("*") if p.is_file() and p.name != "cache-worker.js" and
-                       (p.suffix in EXTENSIONS or p.name == "glossary.json"))
+
+    originals: list[Path] = []
+    html_pages: list[str] = []
+    for dirpath, _, filenames in os.walk(root_str):
+        for fn in filenames:
+            full = os.path.join(dirpath, fn)
+            if fn.endswith(".html"):
+                html_pages.append(full)
+            elif fn != "cache-worker.js":
+                ext = os.path.splitext(fn)[1]
+                if ext in EXTENSIONS or fn == "glossary.json":
+                    originals.append(Path(full))
+    originals.sort()
+
     mapping: dict[Path, Path] = {}
     content_names: dict[tuple[str, str], Path] = {}
     visiting: set[Path] = set()
@@ -52,8 +115,6 @@ def optimize(root: Path) -> dict:
         visiting.add(source)
         data = source.read_bytes()
         if source.name.startswith("toc-") and source.suffix == ".js":
-            # mdBook 0.5's sidebar uses sessionStorage without a guard. A
-            # denied storage permission must not abort its connectedCallback.
             data = ("""(function () {
 const sessionStorage = {
   getItem(key) { try { return globalThis.sessionStorage.getItem(key); } catch { return null; } },
@@ -76,8 +137,6 @@ const sessionStorage = {
                 suffix = value[len(urlsplit(value).path):]
                 return 'url("' + relative(moved, pool / "placeholder.css") + suffix + '")'
             data = CSS_URL.sub(css_url, data.decode()).encode()
-        # Native searcher's fallback is relative to the book, rather than to
-        # the JS file. Keep it valid even when the shared JS URL moves.
         if source.name.startswith("searcher-"):
             text = data.decode()
             def fallback(match):
@@ -99,43 +158,28 @@ const sessionStorage = {
         asset(source)
 
     client = asset(root / "shared/theme/js/cache-client.js")
-    for page in root.rglob("*.html"):
-        text = page.read_text()
-        if 'data-glossary="1"' in text:
-            # The JSON's internal chapter links still resolve against book root.
-            book = page.relative_to(root).parts[0]
-            glossary = root / book / "glossary.json"
-            if glossary in mapping:
-                text = text.replace('data-glossary="1"', 'data-glossary="' + relative(mapping[glossary], page) + '"')
+    mapping_str = {str(k): str(v) for k, v in mapping.items()}
+    client_str = str(client)
+    worker_str = str(root / "cache-worker.js")
 
-        def replace(match):
-            target = resolve(page, match[2])
-            if target not in mapping:
-                return match[0]
-            value = match[2]
-            suffix = value[len(urlsplit(value).path):]
-            return match[1] + relative(mapping[target], page) + suffix + match[3]
-        text = REFERENCE.sub(replace, text)
-        text = SEARCH_URL.sub(replace, text)
-        # Preserve the pre-paint preference script, discard its redundant load
-        # at the bottom (mdBook additional-js is also its fingerprint registry).
-        seen_prefs = False
-        def dedupe(match):
-            nonlocal seen_prefs
-            if "prefs-config-" not in match[0]:
-                return match[0]
-            if seen_prefs:
-                return ""
-            seen_prefs = True
-            return match[0]
-        text = re.sub(r'<script\b[^>]*\bsrc="[^"]+"[^>]*>\s*</script>', dedupe, text)
-        loader = '<script defer src="' + relative(client, page) + '" data-worker="' + relative(root / "cache-worker.js", page) + '"></script>'
-        text = text.replace("</body>", loader + "\n</body>")
-        page.write_text(text)
+    workers = min(os.cpu_count() or 1, 6)
+    if len(html_pages) >= 64 and workers > 1:
+        chunk_size = (len(html_pages) + workers - 1) // workers
+        chunks = [
+            (html_pages[i:i + chunk_size], root_str, mapping_str, client_str, worker_str)
+            for i in range(0, len(html_pages), chunk_size)
+        ]
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            list(ex.map(_rewrite_html_chunk, chunks))
+    elif html_pages:
+        _rewrite_html_chunk((html_pages, root_str, mapping_str, client_str, worker_str))
 
     manifest = {p.name: p.stat().st_size for p in sorted(pool.iterdir())}
-    worker = (root / "shared/theme/cache-worker.js").read_text()
-    (root / "cache-worker.js").write_text(worker.replace("/* ASSET_BYTES */ {}", json.dumps(manifest, separators=(",", ":"))))
+    worker = (root / "shared/theme/cache-worker.js").read_text(encoding="utf-8")
+    (root / "cache-worker.js").write_text(
+        worker.replace("/* ASSET_BYTES */ {}", json.dumps(manifest, separators=(",", ":"))),
+        encoding="utf-8",
+    )
     for source in originals:
         source.unlink()
     (root / "shared/theme/cache-worker.js").unlink()

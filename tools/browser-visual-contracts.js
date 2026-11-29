@@ -77,7 +77,7 @@ async (hostPage) => {
     return { skin: root.getAttribute('data-skin'), palette: root.getAttribute('data-palette'), background: root.getAttribute('data-bg'), color: style.backgroundColor, image: style.backgroundImage, pageColor };
   });
   const firstScreen = () => page.evaluate(() => {
-    const paragraph = document.querySelector('main > p');
+    const paragraph = document.querySelector('main > p, main > blockquote > p');
     const rect = paragraph && paragraph.getBoundingClientRect();
     const disclosure = document.querySelector('details.page-toc-disclosure');
     return { closed: disclosure && !disclosure.open, paragraphVisible: !!rect && rect.top >= 0 && rect.top < innerHeight - 24 && rect.height > 0, overflow: document.documentElement.scrollWidth > innerWidth + 1 };
@@ -186,8 +186,8 @@ async (hostPage) => {
           galleryMetaContrasts.push(await entry.locator('.atlas-entry-meta').evaluate(contrast));
           await page.mouse.move(0, 0);
           await entry.focus();
-          await page.keyboard.press('Tab');
           await page.keyboard.press('Shift+Tab');
+          await page.keyboard.press('Tab');
           await settle();
           galleryFocusContrasts.push({ visible: await entry.evaluate(element => element.matches(':focus-visible')), title: await entry.locator('.atlas-entry-title').evaluate(contrast), metadata: await entry.locator('.atlas-entry-meta').evaluate(contrast) });
           await page.keyboard.press('Escape');

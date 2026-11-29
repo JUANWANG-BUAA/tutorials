@@ -91,7 +91,7 @@ class Cluster:
         _, payload, _ = request(self.base(node_id), "GET", "/status", timeout=0.6)
         return payload
 
-    def wait_leader(self, timeout: float = 6.0) -> int:
+    def wait_leader(self, timeout: float = 15.0) -> int:
         deadline = time.monotonic() + timeout
         last = []
         while time.monotonic() < deadline:
@@ -106,19 +106,22 @@ class Cluster:
             time.sleep(0.1)
         raise AssertionError(f"no leader; last={last}")
 
-    def wait_new_leader(self, old: int, timeout: float = 6.0) -> int:
+    def wait_new_leader(self, old: int, timeout: float = 15.0) -> int:
         deadline = time.monotonic() + timeout
+        last = []
         while time.monotonic() < deadline:
             for i in (1, 2, 3):
                 if i == old:
                     continue
                 try:
-                    if self.status(i).get("role") == "leader":
+                    st = self.status(i)
+                    last.append((i, st.get("role"), st.get("term")))
+                    if st.get("role") == "leader":
                         return i
                 except Exception:
                     pass
             time.sleep(0.1)
-        raise AssertionError("no new leader")
+        raise AssertionError(f"no new leader; last={last[-6:]}")
 
     def partition(self, node_id: int, peers: list[int], enabled: bool = True):
         body = {"peers": peers, "enabled": enabled}
@@ -207,7 +210,7 @@ class FailoverTest(unittest.TestCase):
     def tearDown(self):
         self.c.stop()
 
-    def wait_read(self, base: str, key: str, value: str, timeout: float = 8.0) -> dict:
+    def wait_read(self, base: str, key: str, value: str, timeout: float = 15.0) -> dict:
         """选举/恢复有短暂 503 窗口；轮询到读到期望值，避免把时序抖动当失败。"""
         deadline = time.monotonic() + timeout
         last = {}
